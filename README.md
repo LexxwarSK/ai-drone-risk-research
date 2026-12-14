@@ -9,7 +9,7 @@ Market risk and valuation analysis of four listed drone and defense-technology c
 | Europe | Parrot | PARRO.PA | STOXX Europe 600 |
 | Europe | Drone Volt | ALDRV.PA | STOXX Europe 600 |
 
-**Live dashboard:** _add your Streamlit link_
+**Live dashboard:** [AI Drone Equity Risk Monitor](https://ai-drone-risk-research-ps2h2di59adrc7pqfmhgz6.streamlit.app/)
 **Research article:** _add your Medium / LinkedIn link_
 
 ## Key questions
