@@ -4,3 +4,4 @@ __pycache__/
 .ipynb_checkpoints/
 data/DEMO_DATA
 .streamlit/secrets.toml
+.pytest_cache/

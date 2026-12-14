@@ -12,7 +12,7 @@ import pandas as pd
 
 from config import (BENCHMARKS, CHART_DIR, DATA_DIR, OUTPUT_DIR, PORTFOLIO_VALUE_USD,
                     STOCKS, STRESS_SCENARIOS, VAR_BACKTEST_WINDOW, VAR_LEVELS)
-from src import risk, valuation
+from src import risk, valuation, var_models
 
 COLORS = {"AVAV": "#1f5fa8", "KTOS": "#5b9bd5", "PARRO.PA": "#c0504d", "ALDRV.PA": "#e8a09e",
           "^GSPC": "#404040", "^STOXX": "#909090"}
@@ -115,6 +115,32 @@ def chart_risk_contribution(rc: pd.DataFrame):
     plt.close(fig)
 
 
+MODEL_STYLE = {"historical": ("Historical (250d)", "#c0504d"), "ewma": ("EWMA (lambda 0.94)", "#1f5fa8"),
+               "garch": ("GARCH(1,1)", "#5b9bd5"), "garch_fhs": ("GARCH filtered HS", "#e8a09e")}
+
+
+def chart_model_comparison(fc: pd.DataFrame, tbl: pd.DataFrame, level: float):
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12, 4), gridspec_kw={"width_ratios": [3, 1]})
+    ax.plot(fc.index, fc["return"] * 100, color="#bfbfbf", lw=0.7, label="Daily portfolio return")
+    for m in ["historical", "ewma"]:
+        name, color = MODEL_STYLE[m]
+        ax.plot(fc.index, -fc[m] * 100, color=color, lw=1.4, label=f"-VaR {name}")
+    ax.set_ylabel("%")
+    style(ax, f"{level:.0%} one-day VaR: fixed window vs volatility-adaptive")
+    ax.legend(frameon=False, ncol=3, fontsize=8)
+    names = [MODEL_STYLE[m][0] for m in tbl.index]
+    colors = [MODEL_STYLE[m][1] for m in tbl.index]
+    ax2.barh(names, tbl["exceptions"], color=colors)
+    ax2.axvline(tbl["expected"].iloc[0], color="#404040", ls="--", lw=1)
+    ax2.text(tbl["expected"].iloc[0], len(tbl) - 0.45, " expected", fontsize=8, va="bottom")
+    ax2.invert_yaxis()
+    style(ax2, "Breaches")
+    ax2.grid(axis="x", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(CHART_DIR / "var_model_comparison.png", dpi=150)
+    plt.close(fig)
+
+
 def pct(x: float) -> str:
     return f"{x:.1%}"
 
@@ -142,6 +168,13 @@ def main() -> None:
         backtests[lvl] = bt_res
         if lvl == VAR_LEVELS[-1]:
             chart_var_backtest(bt_df, lvl)
+    model_cmp, forecasts = {}, {}
+    for lvl in VAR_LEVELS:
+        model_cmp[lvl], forecasts[lvl] = var_models.compare_models(port_r, lvl, VAR_BACKTEST_WINDOW)
+    model_tbl = pd.concat(model_cmp, names=["level"])
+    chart_model_comparison(forecasts[VAR_LEVELS[-1]], model_cmp[VAR_LEVELS[-1]], VAR_LEVELS[-1])
+    garch_params = pd.Series(var_models.fit_garch(port_r.dropna().values))
+
     rc = risk.risk_contribution(asset_rets, w, VAR_LEVELS[-1])
     liq = risk.liquidity_table(prices, volumes)
     liq["max_position_1day_usd"] = risk.max_position_for_days(liq, 1)
@@ -151,7 +184,8 @@ def main() -> None:
 
     for name, df in {"performance": perf, "correlation": corr, "var": var_tbl, "risk_contribution": rc,
                      "liquidity": liq, "stress_historical": hist_stress, "stress_hypothetical": hypo_stress,
-                     "valuation_scenarios": val,
+                     "valuation_scenarios": val, "var_model_comparison": model_tbl,
+                     "garch_params": garch_params,
                      "var_backtest": pd.DataFrame(backtests).T}.items():
         df.to_csv(OUTPUT_DIR / f"{name}.csv")
 
@@ -180,6 +214,10 @@ def main() -> None:
         f"Student-t Monte Carlo VaR {pct(pv.VaR_monte_carlo_t)}.",
         f"- VaR backtest ({lvl:.0%}): {bt['exceptions']} exceptions vs {bt['expected']:.1f} expected "
         f"over {bt['observations']} days; Kupiec p-value {bt['p_value']:.2f} -> {bt['verdict']}.",
+        "- Volatility-adaptive models: "
+        + "; ".join(f"{m} {r.exceptions} breaches ({r.verdict})" for m, r in model_cmp[lvl].iterrows())
+        + f" at {lvl:.0%}. Pass = Kupiec and Christoffersen independence p >= 0.05. "
+        f"Portfolio GARCH persistence {garch_params['persistence']:.3f}.",
         f"- Largest risk contributor: {label(top_risk)} - {pct(rc.loc[top_risk, 'share_of_risk'])} of VaR "
         f"on {pct(rc.loc[top_risk, 'weight'])} of capital.",
         f"- Worst hypothetical stress: '{worst_hypo.scenario}' -> {pct(worst_hypo.portfolio_return)} "
@@ -191,6 +229,11 @@ def main() -> None:
         "",
         perf[["name", "YTD", "CAGR", "ann_vol", "sharpe", "max_drawdown", "beta_vs_local_index"]]
         .to_markdown(floatfmt=".2f"),
+        "",
+        "## VaR model comparison (out-of-sample backtest)",
+        "",
+        model_tbl[["exceptions", "expected", "p_kupiec", "p_independence", "p_conditional_coverage",
+                   "avg_VaR", "verdict"]].to_markdown(floatfmt=".3f"),
         "",
         "## Scenario valuation (implied price per share)",
         "",

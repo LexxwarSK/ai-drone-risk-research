@@ -80,6 +80,24 @@ with tab_risk:
                             f"(Kupiec p = {res['p_value']:.2f}, {res['verdict']})", yaxis_title="%")
     st.plotly_chart(fig, width="stretch")
 
+    st.subheader("Fixing the model: volatility-adaptive VaR")
+    cmp_path = OUTPUT_DIR / "var_model_comparison.csv"
+    if cmp_path.exists():
+        cmp = pd.read_csv(cmp_path)
+        st.markdown("The fixed-window historical model breaches far too often because it reacts slowly "
+                    "when volatility jumps. EWMA and GARCH re-scale risk to current volatility. "
+                    "A model passes when both the Kupiec (breach count) and Christoffersen "
+                    "(no clustering) tests have p >= 0.05. Full sample, recomputed by `python -m src.report`.")
+        st.dataframe(cmp.style.format({"level": "{:.0%}", "expected": "{:.1f}", "exception_rate": "{:.2%}",
+                                       "p_kupiec": "{:.3f}", "p_independence": "{:.3f}",
+                                       "p_conditional_coverage": "{:.3f}", "avg_VaR": "{:.2%}"}),
+                     hide_index=True, width="stretch")
+        chart = OUTPUT_DIR / "charts" / "var_model_comparison.png"
+        if chart.exists():
+            st.image(str(chart))
+    else:
+        st.info("Run `python -m src.report` to compute the model comparison.")
+
     rc = risk.risk_contribution(asset_rets, w, level).rename(index=NAMES)
     rc_long = rc[["weight", "share_of_risk"]].rename(
         columns={"weight": "Capital weight", "share_of_risk": "Share of VaR"}).reset_index(names="Position")
