@@ -10,7 +10,7 @@ Market risk and valuation analysis of four listed drone and defense-technology c
 | Europe | Drone Volt | ALDRV.PA | STOXX Europe 600 |
 
 **Live dashboard:** [AI Drone Equity Risk Monitor](https://ai-drone-risk-research-ps2h2di59adrc7pqfmhgz6.streamlit.app/)
-**Research article:** _add your Medium / LinkedIn link_
+**Research article:** [Algorithms Over Airspace: US vs Europe AI Drones (Medium)](https://medium.com/@slavakos1001/algorithms-over-airspace-us-vs-europe-ai-drones-07c373ed8fa0)
 
 ## Key questions
 
