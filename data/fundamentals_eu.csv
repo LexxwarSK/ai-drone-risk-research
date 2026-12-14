@@ -1,0 +1,13 @@
+ticker,period,metric,value_m,currency,source
+PARRO.PA,FY2025,revenue,79.8,EUR,https://www.marketscreener.com/news/parrot-parrot-2026-third-quarter-business-consolidated-revenue-growth-of-40-ce785cd2d88fff25
+PARRO.PA,Q1 2026,revenue,27.9,EUR,https://quartr.com/companies/parrot-s-a_20286
+PARRO.PA,Q2 2026,revenue,29.4,EUR,derived: H1 2026 (57.3) minus Q1 2026 (27.9)
+PARRO.PA,Q3 2026,revenue,23.7,EUR,https://www.marketscreener.com/news/parrot-parrot-2026-third-quarter-business-consolidated-revenue-growth-of-40-ce785cd2d88fff25
+PARRO.PA,FY2026 guidance,revenue,110.0,EUR,https://www.marketscreener.com/news/parrot-parrot-2026-third-quarter-business-consolidated-revenue-growth-of-40-ce785cd2d88fff25
+PARRO.PA,H1 2026,ebit,2.6,EUR,https://www.webdisclosure.com/press-release/parrot-epa-parro-parrot-2026-first-half-earnings-t19PiFSMZca
+PARRO.PA,H1 2026,operating_cash_flow,-2.2,EUR,https://www.actusnews.com/en/amp/parrot/pr/2026/07/31/parrot-2026-first-half-earnings
+ALDRV.PA,FY2025,revenue,8.732,EUR,https://markets.financialcontent.com/ms.intelvalue/article/actus-2026-3-18-drone-volt-presents-its-results-for-fiscal-year-2025
+ALDRV.PA,H1 2026,revenue,4.834,EUR,https://www.webdisclosure.fr/press-release/drone-volt-epa-aldrv-drone-volt-annonce-ses-resultats-du-1er-semestre-2026-Ykb9oHF92Uj
+ALDRV.PA,Q3 2026,revenue,1.856,EUR,https://www.actusnews.com/en/dronevolt/pr/2026/10/14/drone-volt-enregistre-une-forte-progression-de-sa-marge-brute-au-3eme-trimestre-2026-et-aborde-une-nouvelle-phase-de-croissance
+ALDRV.PA,9M 2026,revenue,6.690,EUR,https://www.actusnews.com/en/dronevolt/pr/2026/10/14/drone-volt-enregistre-une-forte-progression-de-sa-marge-brute-au-3eme-trimestre-2026-et-aborde-une-nouvelle-phase-de-croissance
+ALDRV.PA,9M 2026,gross_margin_pct,53,EUR,https://www.actusnews.com/en/dronevolt/pr/2026/10/14/drone-volt-enregistre-une-forte-progression-de-sa-marge-brute-au-3eme-trimestre-2026-et-aborde-une-nouvelle-phase-de-croissance
